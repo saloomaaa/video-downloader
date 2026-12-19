@@ -24,10 +24,19 @@ jobs:
           SDK=$HOME/.buildozer/android/platform/android-sdk
           yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
           yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0" || true
-          ls $SDK/build-tools
       - name: Build APK
-        run: buildozer -v android debug
+        run: buildozer -v android debug 2>&1 | tee build.log
+      - name: Show errors
+        if: failure()
+        run: |
+          echo "=== LAST 60 LINES ==="
+          tail -n 60 build.log | cut -c1-300
+          echo "=== ERROR LINES ==="
+          grep -n -i -E "error|failed|fatal" build.log | grep -v "Werror" | tail -n 30 | cut -c1-300
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: VideoDownloader-APK
-          path: bin/*.apk
+          name: build-log-and-apk
+          path: |
+            bin/*.apk
+            build.log
