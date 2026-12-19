@@ -17,6 +17,14 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
       - name: Install buildozer
         run: pip install buildozer "cython==0.29.36" virtualenv
+      - name: First pass (downloads SDK and NDK, may fail)
+        run: buildozer -v android debug || true
+      - name: Install stable build-tools
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0" || true
+          ls $SDK/build-tools
       - name: Build APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
